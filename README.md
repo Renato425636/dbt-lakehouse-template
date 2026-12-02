@@ -5,6 +5,8 @@
 ![DuckDB](https://img.shields.io/badge/DuckDB-local_warehouse-FFF000?logo=duckdb&logoColor=black)
 ![License](https://img.shields.io/badge/license-MIT-informational)
 
+<img src="docs/cover.png" alt="dbt-lakehouse-template" width="100%">
+
 A dbt project laid out the way I structure analytics layers in production: **staging → intermediate → marts**, with model contracts on the marts, an idempotent incremental fact table that absorbs late events, and tests that catch the bugs that actually happen (duplicates, fan-out joins, broken references).
 
 It runs end to end on DuckDB with synthetic data, so `dbt build` works on a laptop and in CI with no warehouse account. The same models run on BigQuery by switching the profile.
@@ -99,6 +101,17 @@ dbt docs generate && dbt docs serve
 ## On BigQuery
 
 Add a `bigquery` target to `profiles.yml`. For the fact table, add `partition_by={'field': 'order_date', 'data_type': 'date'}` and `cluster_by=['customer_id', 'status']`, and switch the incremental strategy to `merge`. Why those choices: [partitioning and clustering notes](https://github.com/Renato425636/data-system-design/blob/main/topics/02-bigquery-partitioning-clustering.md).
+
+## Related writing
+
+- [A data catalog as context for AI agents](https://renato425636.github.io/blog/catalogo-para-agentes/)
+- [Migrating legacy pipelines to serverless without losing trust in the data](https://renato425636.github.io/blog/migracao-serverless/)
+
+## Author
+
+**Renato Parente**, Data Engineer · São Paulo, Brazil
+
+[Portfolio](https://renato425636.github.io/) · [Blog](https://renato425636.github.io/blog/) · [LinkedIn](https://linkedin.com/in/renato-assis-schiavon-parente) · [GitHub](https://github.com/Renato425636) · renatoassisparente@gmail.com
 
 ## License
 
