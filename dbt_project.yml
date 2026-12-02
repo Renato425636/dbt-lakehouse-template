@@ -1,0 +1,33 @@
+name: lakehouse
+version: "1.0.0"
+config-version: 2
+profile: lakehouse
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+
+vars:
+  # Incremental models re-process this many days to absorb late-arriving events.
+  late_arrival_lookback_days: 3
+
+seeds:
+  lakehouse:
+    +schema: raw
+    raw_order_events:
+      +column_types: { event_ts: timestamp, ingested_at: timestamp }
+    raw_customers:
+      +column_types: { signup_date: date }
+
+models:
+  lakehouse:
+    staging:
+      +schema: staging
+      +materialized: view
+    intermediate:
+      +schema: intermediate
+      +materialized: view
+    marts:
+      +schema: marts
+      +materialized: table

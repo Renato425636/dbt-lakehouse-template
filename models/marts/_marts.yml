@@ -1,0 +1,70 @@
+version: 2
+
+models:
+  - name: fct_orders
+    description: >
+      One row per order, latest state. The table to use for revenue, order counts and
+      delivery time. Incremental with a late-arrival lookback window.
+    config:
+      contract: { enforced: true }
+    constraints:
+      - type: primary_key
+        columns: [order_id]
+    columns:
+      - { name: order_id, data_type: varchar, description: Order identifier., constraints: [{ type: not_null }], data_tests: [unique] }
+      - name: customer_id
+        data_type: varchar
+        description: Customer key.
+        constraints: [{ type: not_null }]
+        data_tests:
+          - relationships:
+              arguments: { to: ref('dim_customers'), field: customer_id }
+      - name: status
+        data_type: varchar
+        description: Latest order status.
+        data_tests:
+          - accepted_values:
+              arguments: { values: [created, paid, shipped, delivered, cancelled] }
+      - { name: order_date, data_type: date, description: Date the order was created. }
+      - { name: created_at, data_type: timestamp, description: When the order was created. }
+      - { name: paid_at, data_type: timestamp, description: When payment was confirmed. }
+      - { name: delivered_at, data_type: timestamp, description: When the order was delivered. }
+      - { name: cancelled_at, data_type: timestamp, description: When the order was cancelled. }
+      - { name: last_event_at, data_type: timestamp, description: Most recent event for the order. }
+      - { name: item_lines, data_type: bigint, description: Number of order lines. }
+      - { name: units, data_type: hugeint, description: Units ordered. }
+      - { name: gross_brl, data_type: "decimal(12,2)", description: Gross merchandise value in BRL. }
+      - { name: net_brl, data_type: "decimal(12,2)", description: Gross value, or zero when cancelled. }
+      - { name: hours_to_deliver, data_type: bigint, description: Hours from creation to delivery. }
+
+  - name: dim_customers
+    description: One row per customer with lifetime order metrics.
+    config:
+      contract: { enforced: true }
+    columns:
+      - { name: customer_id, data_type: varchar, description: Customer key., constraints: [{ type: not_null }], data_tests: [unique] }
+      - { name: state, data_type: varchar, description: Brazilian state (UF). }
+      - { name: signup_date, data_type: date, description: Account creation date. }
+      - { name: acquisition_channel, data_type: varchar, description: "web, app or marketplace." }
+      - { name: first_order_date, data_type: date, description: First order date. }
+      - { name: last_order_date, data_type: date, description: Most recent order date. }
+      - { name: orders, data_type: bigint, description: Non-cancelled orders. }
+      - { name: lifetime_net_brl, data_type: "decimal(14,2)", description: Lifetime net revenue in BRL. }
+
+  - name: mart_daily_revenue
+    description: Daily orders, GMV, net revenue and cancellation rate by state.
+    data_tests:
+      - dbt_utils_free_unique_combination:
+          arguments: { columns: [order_date, state] }
+    columns:
+      - name: cancellation_rate
+        data_tests:
+          - not_null
+
+exposures:
+  - name: commerce_daily_dashboard
+    type: dashboard
+    maturity: high
+    description: Operations dashboard of daily GMV and cancellations by state.
+    depends_on: [ref('mart_daily_revenue')]
+    owner: { name: commerce-data, email: commerce-data@example.com }

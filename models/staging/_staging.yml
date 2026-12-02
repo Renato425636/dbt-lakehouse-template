@@ -1,0 +1,35 @@
+version: 2
+
+models:
+  - name: stg_order_events
+    description: Deduplicated order events with normalised status.
+    columns:
+      - name: event_id
+        description: Unique event id.
+        data_tests: [unique, not_null]
+      - name: status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [created, paid, shipped, delivered, cancelled]
+  - name: stg_order_items
+    description: Order lines with line totals.
+    data_tests:
+      - dbt_utils_free_unique_combination:
+          arguments:
+            columns: [order_id, line_number]
+    columns:
+      - name: product_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_products')
+                field: product_id
+  - name: stg_customers
+    columns:
+      - name: customer_id
+        data_tests: [unique, not_null]
+  - name: stg_products
+    columns:
+      - name: product_id
+        data_tests: [unique, not_null]

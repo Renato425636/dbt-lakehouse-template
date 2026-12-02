@@ -1,0 +1,15 @@
+version: 2
+
+sources:
+  - name: raw
+    description: Raw data as delivered by the source systems (loaded here as seeds).
+    schema: raw
+    tables:
+      - name: raw_order_events
+        description: Order state changes from the order service. At-least-once delivery, so duplicates occur.
+      - name: raw_order_items
+        description: Order lines, one row per product per order.
+      - name: raw_customers
+        description: Customer master data.
+      - name: raw_products
+        description: Product catalogue with list prices.
